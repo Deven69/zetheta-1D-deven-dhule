@@ -16,9 +16,13 @@ service dependencies.
 
 ![FinServ Digital cluster architecture](docs/architecture/cluster-diagram.png)
 
-The full service dependency source is
-[`docs/architecture/service-dependency-map.mmd`](docs/architecture/service-dependency-map.mmd);
-export it to PNG with Mermaid CLI when available. The network flow view is
+The full service dependency map is available as
+[`docs/architecture/service-dependency-map.png`](docs/architecture/service-dependency-map.png),
+with Mermaid source at
+[`docs/architecture/service-dependency-map.mmd`](docs/architecture/service-dependency-map.mmd).
+The network flow view is documented in
+[`docs/security/network-flow-diagram.md`](docs/security/network-flow-diagram.md)
+and exported as
 [`docs/security/network-flow-diagram.png`](docs/security/network-flow-diagram.png).
 
 ## Repository map

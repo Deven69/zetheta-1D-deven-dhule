@@ -1,0 +1,29 @@
+flowchart LR
+  internet((External clients)) --> ingress["ingress-controller<br/>namespace: ingress"]
+  ingress -->|"TCP 8443; API entry point"| gateway["api-gateway<br/>platform-prod"]
+
+  subgraph apps["FinServ application namespaces<br/>default-deny ingress and egress"]
+    gateway --> payment["payment-gateway"]
+    gateway --> refund["refund-service"]
+    gateway --> customer["user-management-service"]
+    gateway --> kyc["kyc-verification-service"]
+    gateway --> support["customer-support-ticketing"]
+    gateway --> preferences["preference-manager"]
+    gateway --> reports["report-generator"]
+    payment --> processor["transaction-processor"]
+    payment --> fraud["fraud-detection-engine"]
+    payment --> notify["notification-service"]
+    processor --> settlement["settlement-engine"]
+    settlement --> external["Payment processor<br/>203.0.113.0/24:443"]
+    reports --> compliance["compliance-reporting-service"]
+    reports --> audit["audit-log-aggregator"]
+    audit --> siem["SIEM<br/>192.0.2.0/24:6514"]
+    kyc --> provider["KYC provider<br/>192.0.2.0/24:443"]
+    notify --> sms["Notification provider<br/>198.51.100.0/24:443"]
+  end
+
+  workloads["Application workloads"] -->|"UDP/TCP 53"| dns["CoreDNS<br/>kube-system"]
+  workloads -->|"TCP 8200"| vault["Vault<br/>vault"]
+  workloads -->|"TCP 15012"| istiod["Istio control plane<br/>istio-system"]
+  prometheus["Prometheus<br/>monitoring"] -->|"TCP 9102"| workloads
+  workloads -. "blocked by default-deny" .-> metadata["Cloud metadata<br/>169.254.169.254"]
