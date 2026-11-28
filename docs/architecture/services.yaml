@@ -1,0 +1,233 @@
+services:
+  - name: payment-gateway
+    domain: payments
+    port: 8443
+    from_ingress: true
+    talks_to:
+      - to: transaction-processor
+        why: Submit an authorized payment for execution.
+      - to: fraud-detection-engine
+        why: Check the payment for fraud before execution.
+      - to: notification-service
+        why: Send the customer a payment status update.
+      - to: configuration-service
+        why: Read approved payment service configuration.
+    external_egress: []
+  - name: transaction-processor
+    domain: payments
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: settlement-engine
+        why: Forward captured transactions for settlement.
+      - to: risk-scoring-engine
+        why: Obtain the risk score required for processing.
+      - to: audit-log-aggregator
+        why: Record transaction processing events.
+      - to: configuration-service
+        why: Read approved transaction processing configuration.
+    external_egress: []
+  - name: settlement-engine
+    domain: payments
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: audit-log-aggregator
+        why: Record settlement decisions and outcomes.
+      - to: compliance-reporting-service
+        why: Provide settlement records for compliance reporting.
+      - to: configuration-service
+        why: Read approved settlement configuration.
+    external_egress:
+      - cidr: 203.0.113.0/24
+        port: 443
+        why: Send settlement instructions to the payment processor.
+  - name: refund-service
+    domain: payments
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: transaction-processor
+        why: Verify the original transaction before refunding.
+      - to: notification-service
+        why: Notify the customer about a refund.
+      - to: audit-log-aggregator
+        why: Record refund decisions and outcomes.
+      - to: configuration-service
+        why: Read approved refund service configuration.
+    external_egress: []
+  - name: recurring-payments-scheduler
+    domain: payments
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: payment-gateway
+        why: Initiate scheduled payments through the payment gateway.
+      - to: configuration-service
+        why: Read approved schedule and retry settings.
+    external_egress: []
+  - name: fraud-detection-engine
+    domain: risk
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: risk-scoring-engine
+        why: Calculate a risk score for each transaction.
+      - to: aml-screening-service
+        why: Screen transaction parties for AML risk.
+      - to: configuration-service
+        why: Read approved fraud detection configuration.
+    external_egress: []
+  - name: aml-screening-service
+    domain: risk
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: audit-log-aggregator
+        why: Record AML screening decisions.
+      - to: configuration-service
+        why: Read approved AML screening configuration.
+    external_egress: []
+  - name: risk-scoring-engine
+    domain: risk
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: configuration-service
+        why: Read approved risk model and threshold configuration.
+    external_egress: []
+  - name: compliance-reporting-service
+    domain: risk
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: audit-log-aggregator
+        why: Retrieve retained audit events for compliance reports.
+      - to: configuration-service
+        why: Read approved reporting configuration.
+    external_egress: []
+  - name: audit-log-aggregator
+    domain: risk
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: configuration-service
+        why: Read approved log routing and retention configuration.
+    external_egress:
+      - cidr: 192.0.2.0/24
+        port: 6514
+        why: Forward encrypted audit events to the SIEM.
+  - name: user-management-service
+    domain: customer
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: notification-service
+        why: Send account lifecycle notifications.
+      - to: configuration-service
+        why: Read approved user management configuration.
+    external_egress: []
+  - name: kyc-verification-service
+    domain: customer
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: aml-screening-service
+        why: Screen KYC subjects for AML risk.
+      - to: configuration-service
+        why: Read approved KYC verification configuration.
+    external_egress:
+      - cidr: 192.0.2.0/24
+        port: 443
+        why: Query the designated external KYC verification provider.
+  - name: notification-service
+    domain: customer
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: configuration-service
+        why: Read approved notification templates and routing settings.
+    external_egress:
+      - cidr: 198.51.100.0/24
+        port: 443
+        why: Deliver notifications through the designated external provider.
+  - name: customer-support-ticketing
+    domain: customer
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: notification-service
+        why: Notify customers about support ticket updates.
+      - to: user-management-service
+        why: Resolve customer identity for support cases.
+      - to: configuration-service
+        why: Read approved support workflow configuration.
+    external_egress: []
+  - name: preference-manager
+    domain: customer
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: user-management-service
+        why: Associate preferences with the correct customer account.
+      - to: configuration-service
+        why: Read approved preference defaults and options.
+    external_egress: []
+  - name: api-gateway
+    domain: platform
+    port: 8443
+    from_ingress: true
+    talks_to:
+      - to: payment-gateway
+        why: Route approved payment API requests.
+      - to: refund-service
+        why: Route authorized refund API requests.
+      - to: user-management-service
+        why: Route customer account API requests.
+      - to: kyc-verification-service
+        why: Route customer verification API requests.
+      - to: customer-support-ticketing
+        why: Route customer support API requests.
+      - to: preference-manager
+        why: Route customer preference API requests.
+      - to: report-generator
+        why: Route authorized report requests.
+      - to: configuration-service
+        why: Read approved gateway routing configuration.
+    external_egress: []
+  - name: service-registry
+    domain: platform
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: configuration-service
+        why: Read approved service registration policy.
+    external_egress: []
+  - name: configuration-service
+    domain: platform
+    port: 8443
+    from_ingress: false
+    talks_to: []
+    external_egress: []
+  - name: health-monitor
+    domain: platform
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: service-registry
+        why: Check health endpoints for registered services.
+      - to: configuration-service
+        why: Read approved health-check intervals and thresholds.
+    external_egress: []
+  - name: report-generator
+    domain: platform
+    port: 8443
+    from_ingress: false
+    talks_to:
+      - to: compliance-reporting-service
+        why: Retrieve compliance data for authorized reports.
+      - to: audit-log-aggregator
+        why: Retrieve audit data for authorized reports.
+      - to: configuration-service
+        why: Read approved report definitions and output settings.
+    external_egress: []

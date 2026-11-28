@@ -1,0 +1,79 @@
+flowchart LR
+  subgraph payments[Payments]
+    pg["payment-gateway"]
+    tp["transaction-processor"]
+    se["settlement-engine"]
+    rs["refund-service"]
+    rps["recurring-payments-scheduler"]
+  end
+  subgraph risk[Risk]
+    fde["fraud-detection-engine"]
+    aml["aml-screening-service"]
+    rse["risk-scoring-engine"]
+    crs["compliance-reporting-service"]
+    ala["audit-log-aggregator"]
+  end
+  subgraph customer[Customer]
+    ums["user-management-service"]
+    kyc["kyc-verification-service"]
+    ns["notification-service"]
+    cst["customer-support-ticketing"]
+    pm["preference-manager"]
+  end
+  subgraph platform[Platform]
+    ag["api-gateway"]
+    sr["service-registry"]
+    cs["configuration-service"]
+    hm["health-monitor"]
+    rg["report-generator"]
+  end
+  pg --> tp
+  pg --> fde
+  pg --> ns
+  pg --> cs
+  tp --> se
+  tp --> rse
+  tp --> ala
+  tp --> cs
+  se --> ala
+  se --> crs
+  se --> cs
+  rs --> tp
+  rs --> ns
+  rs --> ala
+  rs --> cs
+  rps --> pg
+  rps --> cs
+  fde --> rse
+  fde --> aml
+  fde --> cs
+  aml --> ala
+  aml --> cs
+  rse --> cs
+  crs --> ala
+  crs --> cs
+  ala --> cs
+  ums --> ns
+  ums --> cs
+  kyc --> aml
+  kyc --> cs
+  ns --> cs
+  cst --> ns
+  cst --> ums
+  cst --> cs
+  pm --> ums
+  pm --> cs
+  ag --> pg
+  ag --> rs
+  ag --> ums
+  ag --> kyc
+  ag --> cst
+  ag --> pm
+  ag --> rg
+  ag --> cs
+  sr --> cs
+  hm --> sr
+  hm --> cs
+  rg --> crs
+  rg --> ala
+  rg --> cs
