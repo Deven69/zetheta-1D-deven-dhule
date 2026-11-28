@@ -12,7 +12,9 @@ and provider controls are implementation work outside this design repository.
 
 The platform uses one namespace per domain and environment, layered quotas and
 limits, Restricted production PSS, digest-pinned signed images, and explicit
-service dependencies. ![FinServ Digital cluster architecture](docs/architecture/cluster-diagram.png)
+service dependencies.
+
+![FinServ Digital cluster architecture](docs/architecture/cluster-diagram.png)
 
 The service dependency view is
 [`docs/architecture/service-dependency-map.png`](docs/architecture/service-dependency-map.png),
@@ -47,8 +49,8 @@ and dashboard specifications from Kubernetes schema validation.
 | Layout and namespace model | Complete |
 | RBAC and network baseline | Specified |
 | Admission, audit, and runtime controls | Specified |
-| Documentation and PCI evidence | In progress |
-| Diagram PNGs and real screenshots | Outstanding inputs |
+| Documentation and PCI evidence | Specified |
+| Architecture and network diagrams | Included |
 
 ## Key decisions
 
