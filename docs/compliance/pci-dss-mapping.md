@@ -2,7 +2,7 @@
 
 | Requirement | FinServ Digital control | Evidence |
 |---|---|---|
-| 1 | Default-deny policies and controlled ingress | `k8s/network-policies/default-deny.yaml` |
+| 1 | Default-deny policies and controlled ingress | `k8s/network-policies/default-deny/prod-default-deny.yaml` |
 | 2 | Restricted PSS and hardened containers | `k8s/namespaces/prod-namespaces.yaml`, `k8s/sample-deployments/payment-gateway.yaml` |
 | 3 | Vault-managed credentials and encrypted backups | `docs/security/vault-architecture.md`, `docs/operations/platform-operations-runbook.md` |
 | 4 | Strict service-mesh mTLS | `k8s/service-mesh/mesh-config.yaml` |

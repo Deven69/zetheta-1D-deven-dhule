@@ -1,0 +1,89 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-fraud-detection-engine
+  namespace: risk-dev
+  labels:
+    app.kubernetes.io/managed-by: generate-netpol.py
+  annotations:
+    finserv.io/service: fraud-detection-engine
+    finserv.io/source-of-truth: docs/architecture/services.yaml
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: fraud-detection-engine
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: payments-dev
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: payment-gateway
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: prometheus
+    ports:
+    - protocol: TCP
+      port: 9102
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-dev
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: risk-scoring-engine
+    ports:
+    - protocol: TCP
+      port: 8443
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-dev
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: aml-screening-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: platform-dev
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: configuration-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: vault
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: vault
+    ports:
+    - protocol: TCP
+      port: 8200
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: istio-system
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: istiod
+    ports:
+    - protocol: TCP
+      port: 15012

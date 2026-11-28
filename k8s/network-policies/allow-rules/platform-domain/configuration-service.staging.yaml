@@ -1,0 +1,239 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-configuration-service
+  namespace: platform-staging
+  labels:
+    app.kubernetes.io/managed-by: generate-netpol.py
+  annotations:
+    finserv.io/service: configuration-service
+    finserv.io/source-of-truth: docs/architecture/services.yaml
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: configuration-service
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: payments-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: payment-gateway
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: payments-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: transaction-processor
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: payments-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: settlement-engine
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: payments-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: refund-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: payments-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: recurring-payments-scheduler
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: fraud-detection-engine
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: aml-screening-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: risk-scoring-engine
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: compliance-reporting-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: risk-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: audit-log-aggregator
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: customer-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: user-management-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: customer-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: kyc-verification-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: customer-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: notification-service
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: customer-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: customer-support-ticketing
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: customer-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: preference-manager
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: platform-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api-gateway
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: platform-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: service-registry
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: platform-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: health-monitor
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: platform-staging
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: report-generator
+    ports:
+    - protocol: TCP
+      port: 8443
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: prometheus
+    ports:
+    - protocol: TCP
+      port: 9102
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: vault
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: vault
+    ports:
+    - protocol: TCP
+      port: 8200
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: istio-system
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: istiod
+    ports:
+    - protocol: TCP
+      port: 15012
