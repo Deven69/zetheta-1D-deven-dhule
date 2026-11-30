@@ -1,0 +1,218 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ci-deployer
+  namespace: platform-dev
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payments-namespace-admin-binding
+  namespace: payments-dev
+subjects:
+- kind: Group
+  name: finserv:payments-admins
+roleRef:
+  kind: Role
+  name: payments-namespace-admin
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payments-developer-binding
+  namespace: payments-dev
+subjects:
+- kind: Group
+  name: finserv:payments-developers
+roleRef:
+  kind: Role
+  name: payments-developer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payments-ci-deployer-binding
+  namespace: payments-dev
+subjects:
+- kind: ServiceAccount
+  name: ci-deployer
+  namespace: platform-dev
+roleRef:
+  kind: Role
+  name: payments-ci-deployer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payments-developer-exec-binding
+  namespace: payments-dev
+subjects:
+- kind: Group
+  name: finserv:payments-developers
+roleRef:
+  kind: Role
+  name: payments-developer-exec
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: risk-namespace-admin-binding
+  namespace: risk-dev
+subjects:
+- kind: Group
+  name: finserv:risk-admins
+roleRef:
+  kind: Role
+  name: risk-namespace-admin
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: risk-developer-binding
+  namespace: risk-dev
+subjects:
+- kind: Group
+  name: finserv:risk-developers
+roleRef:
+  kind: Role
+  name: risk-developer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: risk-ci-deployer-binding
+  namespace: risk-dev
+subjects:
+- kind: ServiceAccount
+  name: ci-deployer
+  namespace: platform-dev
+roleRef:
+  kind: Role
+  name: risk-ci-deployer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: risk-developer-exec-binding
+  namespace: risk-dev
+subjects:
+- kind: Group
+  name: finserv:risk-developers
+roleRef:
+  kind: Role
+  name: risk-developer-exec
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: customer-namespace-admin-binding
+  namespace: customer-dev
+subjects:
+- kind: Group
+  name: finserv:customer-admins
+roleRef:
+  kind: Role
+  name: customer-namespace-admin
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: customer-developer-binding
+  namespace: customer-dev
+subjects:
+- kind: Group
+  name: finserv:customer-developers
+roleRef:
+  kind: Role
+  name: customer-developer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: customer-ci-deployer-binding
+  namespace: customer-dev
+subjects:
+- kind: ServiceAccount
+  name: ci-deployer
+  namespace: platform-dev
+roleRef:
+  kind: Role
+  name: customer-ci-deployer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: customer-developer-exec-binding
+  namespace: customer-dev
+subjects:
+- kind: Group
+  name: finserv:customer-developers
+roleRef:
+  kind: Role
+  name: customer-developer-exec
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-namespace-admin-binding
+  namespace: platform-dev
+subjects:
+- kind: Group
+  name: finserv:platform-admins
+roleRef:
+  kind: Role
+  name: platform-namespace-admin
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-developer-binding
+  namespace: platform-dev
+subjects:
+- kind: Group
+  name: finserv:platform-developers
+roleRef:
+  kind: Role
+  name: platform-developer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-ci-deployer-binding
+  namespace: platform-dev
+subjects:
+- kind: ServiceAccount
+  name: ci-deployer
+  namespace: platform-dev
+roleRef:
+  kind: Role
+  name: platform-ci-deployer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-developer-exec-binding
+  namespace: platform-dev
+subjects:
+- kind: Group
+  name: finserv:platform-developers
+roleRef:
+  kind: Role
+  name: platform-developer-exec
+  apiGroup: rbac.authorization.k8s.io

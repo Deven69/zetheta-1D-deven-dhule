@@ -1,0 +1,148 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: finserv-platform-admin
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ''
+  resources:
+  - nodes
+  - nodes/metrics
+  - persistentvolumes
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - storage.k8s.io
+  resources:
+  - storageclasses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - networkpolicies
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ''
+  resources:
+  - resourcequotas
+  - limitranges
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - daemonsets
+  - statefulsets
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: finserv-security-auditor
+rules:
+- apiGroups:
+  - ''
+  - apps
+  - autoscaling
+  - batch
+  - networking.k8s.io
+  - policy
+  - rbac.authorization.k8s.io
+  - storage.k8s.io
+  resources:
+  - namespaces
+  - nodes
+  - pods
+  - pods/log
+  - services
+  - deployments
+  - replicasets
+  - statefulsets
+  - jobs
+  - cronjobs
+  - horizontalpodautoscalers
+  - poddisruptionbudgets
+  - networkpolicies
+  - roles
+  - rolebindings
+  - clusterroles
+  - clusterrolebindings
+  - resourcequotas
+  - limitranges
+  - storageclasses
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: finserv-monitoring
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - nodes
+  - nodes/metrics
+  - pods
+  - services
+  - endpoints
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - apps
+  - autoscaling
+  resources:
+  - deployments
+  - replicasets
+  - statefulsets
+  - horizontalpodautoscalers
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - metrics.k8s.io
+  resources:
+  - pods
+  - nodes
+  verbs:
+  - get
+  - list
+- nonResourceURLs:
+  - /metrics
+  verbs:
+  - get

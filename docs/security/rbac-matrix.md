@@ -11,5 +11,9 @@ All roles are namespace-scoped unless explicitly marked cluster-scoped.
 | Security Auditor | cluster read-only | policy, RBAC, audit metadata | workload mutation and secret values |
 | Monitoring service account | cluster read-only | discovery and metrics endpoints | mutation and secret access |
 
-Bindings must be mapped to identity-provider groups in production. Do not bind
-human users to `system:masters`.
+The generated bindings use `finserv:<domain>-admins` and
+`finserv:<domain>-developers`; auditors use `finserv:security-auditors`.
+Platform administrators receive the named `finserv-platform-admin` role,
+which does not grant Secret reads. Full `cluster-admin` is reserved for an
+approved, time-limited break-glass procedure with recorded incident or change
+approval; do not bind routine human accounts to `system:masters`.

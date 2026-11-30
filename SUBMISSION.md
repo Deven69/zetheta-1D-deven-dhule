@@ -41,7 +41,8 @@ logs and troubleshoot without production exec. See
 [`docs/operations/developer-onboarding-guide.md`](docs/operations/developer-onboarding-guide.md)
 and [`docs/operations/troubleshooting-guide.md`](docs/operations/troubleshooting-guide.md).
 Helm values are environment-specific in [`helm/`](helm/), and logs are allowed
-without Secret access in [`k8s/rbac/roles.yaml`](k8s/rbac/roles.yaml).
+without Secret access in the generated
+[`k8s/rbac/roles/prod-roles.yaml`](k8s/rbac/roles/prod-roles.yaml).
 
 ### VP Sanjay
 
