@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: monitoring-limits
+  namespace: monitoring
+spec:
+  limits:
+  - type: Container
+    default:
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    max:
+      cpu: '2'
+      memory: 4Gi
+    min:
+      cpu: 50m
+      memory: 64Mi
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: security-tools-limits
+  namespace: security-tools
+spec:
+  limits:
+  - type: Container
+    default:
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    max:
+      cpu: '2'
+      memory: 4Gi
+    min:
+      cpu: 50m
+      memory: 64Mi
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ingress-limits
+  namespace: ingress
+spec:
+  limits:
+  - type: Container
+    default:
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    max:
+      cpu: '2'
+      memory: 4Gi
+    min:
+      cpu: 50m
+      memory: 64Mi
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: vault-limits
+  namespace: vault
+spec:
+  limits:
+  - type: Container
+    default:
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    max:
+      cpu: '2'
+      memory: 4Gi
+    min:
+      cpu: 50m
+      memory: 64Mi
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: istio-system-limits
+  namespace: istio-system
+spec:
+  limits:
+  - type: Container
+    default:
+      cpu: 500m
+      memory: 512Mi
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    max:
+      cpu: '2'
+      memory: 4Gi
+    min:
+      cpu: 50m
+      memory: 64Mi

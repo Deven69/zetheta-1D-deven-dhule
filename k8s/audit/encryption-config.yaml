@@ -1,0 +1,13 @@
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources:
+      - secrets
+    providers:
+      - kms:
+          apiVersion: v2
+          name: finserv-kms
+          endpoint: unix:///var/run/kmsplugin/socket.sock
+          timeout: 3s
+          cacheSize: 1000
+      - identity: {}

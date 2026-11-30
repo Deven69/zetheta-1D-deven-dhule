@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: monitoring
+    kubernetes.io/metadata.name: monitoring
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: security-tools
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: security
+    kubernetes.io/metadata.name: security-tools
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ingress
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: network
+    kubernetes.io/metadata.name: ingress
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vault
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: security
+    kubernetes.io/metadata.name: vault
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: istio-system
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: istio-system

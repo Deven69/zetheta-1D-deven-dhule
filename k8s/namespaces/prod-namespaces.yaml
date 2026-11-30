@@ -3,41 +3,37 @@ kind: Namespace
 metadata:
   name: payments-prod
   labels:
-    environment: prod
-    domain: payments
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/warn: restricted
+    finserv.io/domain: payments
+    finserv.io/env: prod
+    finserv.io/team: payments
+    kubernetes.io/metadata.name: payments-prod
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: risk-prod
   labels:
-    environment: prod
-    domain: risk
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/warn: restricted
+    finserv.io/domain: risk
+    finserv.io/env: prod
+    finserv.io/team: risk
+    kubernetes.io/metadata.name: risk-prod
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: customer-prod
   labels:
-    environment: prod
-    domain: customer
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/warn: restricted
+    finserv.io/domain: customer
+    finserv.io/env: prod
+    finserv.io/team: customer
+    kubernetes.io/metadata.name: customer-prod
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: platform-prod
   labels:
-    environment: prod
-    domain: platform
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/warn: restricted
+    finserv.io/domain: platform
+    finserv.io/env: prod
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: platform-prod

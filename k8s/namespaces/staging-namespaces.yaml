@@ -3,37 +3,37 @@ kind: Namespace
 metadata:
   name: payments-staging
   labels:
-    environment: staging
-    domain: payments
-    pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/audit: restricted
+    finserv.io/domain: payments
+    finserv.io/env: staging
+    finserv.io/team: payments
+    kubernetes.io/metadata.name: payments-staging
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: risk-staging
   labels:
-    environment: staging
-    domain: risk
-    pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/audit: restricted
+    finserv.io/domain: risk
+    finserv.io/env: staging
+    finserv.io/team: risk
+    kubernetes.io/metadata.name: risk-staging
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: customer-staging
   labels:
-    environment: staging
-    domain: customer
-    pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/audit: restricted
+    finserv.io/domain: customer
+    finserv.io/env: staging
+    finserv.io/team: customer
+    kubernetes.io/metadata.name: customer-staging
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: platform-staging
   labels:
-    environment: staging
-    domain: platform
-    pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/audit: restricted
+    finserv.io/domain: platform
+    finserv.io/env: staging
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: platform-staging

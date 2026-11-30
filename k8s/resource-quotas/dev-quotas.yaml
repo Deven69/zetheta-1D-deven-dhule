@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: payments-dev-quota
+  namespace: payments-dev
+spec:
+  hard:
+    requests.cpu: '8'
+    requests.memory: 16Gi
+    limits.cpu: '16'
+    limits.memory: 24Gi
+    pods: '28'
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: risk-dev-quota
+  namespace: risk-dev
+spec:
+  hard:
+    requests.cpu: 2400m
+    requests.memory: 4.8Gi
+    limits.cpu: 4800m
+    limits.memory: 9.6Gi
+    pods: '12'
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: customer-dev-quota
+  namespace: customer-dev
+spec:
+  hard:
+    requests.cpu: '2'
+    requests.memory: 4Gi
+    limits.cpu: '4'
+    limits.memory: 8Gi
+    pods: '12'
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-dev-quota
+  namespace: platform-dev
+spec:
+  hard:
+    requests.cpu: 1600m
+    requests.memory: 3.2Gi
+    limits.cpu: 3200m
+    limits.memory: 6.4Gi
+    pods: '10'
