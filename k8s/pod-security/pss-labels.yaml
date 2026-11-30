@@ -1,7 +1,220 @@
 apiVersion: v1
-kind: ConfigMap
+kind: Namespace
 metadata:
-  name: pod-security-policy-reference
-  namespace: platform-prod
-data:
-  policy: Restricted enforcement in prod; Baseline enforcement with Restricted audit in staging; Baseline enforcement with Restricted warning in dev.
+  name: payments-dev
+  labels:
+    finserv.io/domain: payments
+    finserv.io/env: dev
+    finserv.io/team: payments
+    kubernetes.io/metadata.name: payments-dev
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: risk-dev
+  labels:
+    finserv.io/domain: risk
+    finserv.io/env: dev
+    finserv.io/team: risk
+    kubernetes.io/metadata.name: risk-dev
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: customer-dev
+  labels:
+    finserv.io/domain: customer
+    finserv.io/env: dev
+    finserv.io/team: customer
+    kubernetes.io/metadata.name: customer-dev
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform-dev
+  labels:
+    finserv.io/domain: platform
+    finserv.io/env: dev
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: platform-dev
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments-staging
+  labels:
+    finserv.io/domain: payments
+    finserv.io/env: staging
+    finserv.io/team: payments
+    kubernetes.io/metadata.name: payments-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: risk-staging
+  labels:
+    finserv.io/domain: risk
+    finserv.io/env: staging
+    finserv.io/team: risk
+    kubernetes.io/metadata.name: risk-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: customer-staging
+  labels:
+    finserv.io/domain: customer
+    finserv.io/env: staging
+    finserv.io/team: customer
+    kubernetes.io/metadata.name: customer-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform-staging
+  labels:
+    finserv.io/domain: platform
+    finserv.io/env: staging
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: platform-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments-prod
+  labels:
+    finserv.io/domain: payments
+    finserv.io/env: prod
+    finserv.io/team: payments
+    kubernetes.io/metadata.name: payments-prod
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: risk-prod
+  labels:
+    finserv.io/domain: risk
+    finserv.io/env: prod
+    finserv.io/team: risk
+    kubernetes.io/metadata.name: risk-prod
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: customer-prod
+  labels:
+    finserv.io/domain: customer
+    finserv.io/env: prod
+    finserv.io/team: customer
+    kubernetes.io/metadata.name: customer-prod
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform-prod
+  labels:
+    finserv.io/domain: platform
+    finserv.io/env: prod
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: platform-prod
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: monitoring
+    kubernetes.io/metadata.name: monitoring
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: security-tools
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: security
+    kubernetes.io/metadata.name: security-tools
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ingress
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: network
+    kubernetes.io/metadata.name: ingress
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vault
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: security
+    kubernetes.io/metadata.name: vault
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: istio-system
+  labels:
+    finserv.io/domain: system
+    finserv.io/env: shared
+    finserv.io/team: platform
+    kubernetes.io/metadata.name: istio-system
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline

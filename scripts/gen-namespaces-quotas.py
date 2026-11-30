@@ -10,6 +10,8 @@ from typing import Any
 
 import yaml
 
+from namespace_policy import namespace_object
+
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE_ROOT = ROOT / "k8s" / "namespaces"
 QUOTA_ROOT = ROOT / "k8s" / "resource-quotas"
@@ -58,24 +60,6 @@ def scaled_sizing(domain: str, environment: str) -> tuple[str, str, str, str, in
         yaml_quantity(limits_memory * multiplier, "memory"),
         max(10, math.ceil(pods * multiplier)),
     )
-
-
-def namespace_object(
-    name: str, domain: str, environment: str, team: str
-) -> dict[str, Any]:
-    return {
-        "apiVersion": "v1",
-        "kind": "Namespace",
-        "metadata": {
-            "name": name,
-            "labels": {
-                "finserv.io/domain": domain,
-                "finserv.io/env": environment,
-                "finserv.io/team": team,
-                "kubernetes.io/metadata.name": name,
-            },
-        },
-    }
 
 
 def resource_quota(

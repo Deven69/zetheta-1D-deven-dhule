@@ -7,6 +7,9 @@ metadata:
     finserv.io/env: staging
     finserv.io/team: payments
     kubernetes.io/metadata.name: payments-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
 ---
 apiVersion: v1
 kind: Namespace
@@ -17,6 +20,9 @@ metadata:
     finserv.io/env: staging
     finserv.io/team: risk
     kubernetes.io/metadata.name: risk-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
 ---
 apiVersion: v1
 kind: Namespace
@@ -27,6 +33,9 @@ metadata:
     finserv.io/env: staging
     finserv.io/team: customer
     kubernetes.io/metadata.name: customer-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
 ---
 apiVersion: v1
 kind: Namespace
@@ -37,3 +46,6 @@ metadata:
     finserv.io/env: staging
     finserv.io/team: platform
     kubernetes.io/metadata.name: platform-staging
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

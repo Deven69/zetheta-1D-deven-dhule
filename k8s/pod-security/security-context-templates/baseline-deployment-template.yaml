@@ -1,27 +1,33 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: secure-service
+  name: payment-service-baseline
+  namespace: payments-dev
+  labels:
+    finserv.io/domain: payments
+    finserv.io/env: dev
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: secure-service
+      app.kubernetes.io/name: payment-service-baseline
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: secure-service
+        app.kubernetes.io/name: payment-service-baseline
+        finserv.io/domain: payments
+        finserv.io/env: dev
     spec:
       serviceAccountName: workload
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
+        runAsUser: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: app
-          image: registry.finserv.example/platform-service@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          image: registry.finserv.example/payment-service@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
