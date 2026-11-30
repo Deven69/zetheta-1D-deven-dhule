@@ -171,7 +171,7 @@ metadata:
   namespace: platform-dev
 subjects:
 - kind: Group
-  name: finserv:platform-admins
+  name: finserv:platform-namespace-admins
 roleRef:
   kind: Role
   name: platform-namespace-admin

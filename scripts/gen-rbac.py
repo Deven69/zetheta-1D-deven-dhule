@@ -194,7 +194,11 @@ def generate_environment_roles(environment: str) -> tuple[list[dict[str, Any]], 
         admin_role = f"{domain}-namespace-admin"
         developer_role = f"{domain}-developer"
         ci_role = f"{domain}-ci-deployer"
-        admin_group = f"finserv:{domain}-admins"
+        admin_group = (
+            "finserv:platform-namespace-admins"
+            if domain == "platform"
+            else f"finserv:{domain}-admins"
+        )
         developer_group = f"finserv:{domain}-developers"
 
         roles.extend(
