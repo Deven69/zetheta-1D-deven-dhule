@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: restrict-vault-ingress
+  namespace: vault
+  labels:
+    app.kubernetes.io/managed-by: finserv-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vault
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: finserv.io/domain
+                operator: In
+                values: [payments, risk, customer, platform]
+              - key: finserv.io/env
+                operator: In
+                values: [dev, staging, prod]
+          podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: Exists
+      ports:
+        - protocol: TCP
+          port: 8200
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: vault
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vault
+      ports:
+        - protocol: TCP
+          port: 8201
