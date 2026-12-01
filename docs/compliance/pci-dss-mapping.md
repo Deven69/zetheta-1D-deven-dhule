@@ -6,8 +6,8 @@
 | 2 | Restricted PSS and hardened containers | `k8s/namespaces/prod-namespaces.yaml`, `k8s/sample-deployments/payment-gateway.yaml` |
 | 3 | Vault-managed credentials and encrypted backups | `docs/security/vault-architecture.md`, `docs/operations/platform-operations-runbook.md` |
 | 4 | Strict service-mesh mTLS | `k8s/service-mesh/mesh-config.yaml` |
-| 5 | Falco detections and image admission | `k8s/audit/falco-rules/runtime-rules.yaml`, `k8s/admission-control/kyverno-policies/image-policies.yaml` |
-| 6 | Signed, digest-pinned images and controlled delivery | `k8s/admission-control/kyverno-policies/image-policies.yaml`, `k8s/rbac/roles/prod-roles.yaml` |
+| 5 | Falco detections and image admission | `k8s/audit/falco-rules/`, `k8s/admission-control/kyverno-policies/` |
+| 6 | Signed, digest-pinned images and controlled delivery | `k8s/admission-control/kyverno-policies/verify-image-signatures.yaml`, `k8s/rbac/roles/prod-roles.yaml` |
 | 7 | Least-privilege namespace and cluster RBAC | `k8s/rbac/roles/prod-roles.yaml`, `k8s/rbac/clusterroles/platform-personas.yaml`, `docs/security/rbac-matrix.md` |
 | 8 | SSO groups, short-lived service accounts, Vault identity | `k8s/rbac/rolebindings/prod-rolebindings.yaml`, `k8s/vault/vault-policies/`, `k8s/vault/vault-agent-config/vault-k8s-auth.md` |
 | 9 | Workload isolation and restricted filesystem access | `k8s/pod-security/security-context-templates/restricted-deployment-template.yaml`, `k8s/pod-security/pss-labels.yaml` |

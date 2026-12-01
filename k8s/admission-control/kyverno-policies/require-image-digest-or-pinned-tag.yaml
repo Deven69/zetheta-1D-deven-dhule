@@ -1,0 +1,70 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-image-digest-or-pinned-tag
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-image-tag-or-digest
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "*-staging"
+                - "*-prod"
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - default
+                - kube-system
+                - kube-public
+                - kube-node-lease
+                - monitoring
+                - security-tools
+                - ingress
+                - vault
+                - istio-system
+      validate:
+        message: Images need a version tag or digest.
+        foreach:
+          - list: request.object.spec.containers
+            pattern:
+              image: "*:*"
+          - list: request.object.spec.initContainers || `[]`
+            pattern:
+              image: "*:*"
+    - name: reject-latest-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "*-staging"
+                - "*-prod"
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - default
+                - kube-system
+                - kube-public
+                - kube-node-lease
+                - monitoring
+                - security-tools
+                - ingress
+                - vault
+                - istio-system
+      validate:
+        message: The latest image tag is not allowed.
+        foreach:
+          - list: request.object.spec.containers
+            pattern:
+              image: "!*:latest"
+          - list: request.object.spec.initContainers || `[]`
+            pattern:
+              image: "!*:latest"

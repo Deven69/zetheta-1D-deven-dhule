@@ -1,0 +1,39 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-finserv-image-registries
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: allow-finserv-registry-only
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "*-staging"
+                - "*-prod"
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - default
+                - kube-system
+                - kube-public
+                - kube-node-lease
+                - monitoring
+                - security-tools
+                - ingress
+                - vault
+                - istio-system
+      validate:
+        message: All application images must come from registry.finserv.example.
+        foreach:
+          - list: request.object.spec.containers
+            pattern:
+              image: "registry.finserv.example/*"
+          - list: request.object.spec.initContainers || `[]`
+            pattern:
+              image: "registry.finserv.example/*"

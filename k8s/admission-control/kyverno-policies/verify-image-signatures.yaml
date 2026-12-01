@@ -1,0 +1,46 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-finserv-image-signatures
+  annotations:
+    finserv.io/key-status: design-example-replace-before-rollout
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-signed-images
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "*-staging"
+                - "*-prod"
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - default
+                - kube-system
+                - kube-public
+                - kube-node-lease
+                - monitoring
+                - security-tools
+                - ingress
+                - vault
+                - istio-system
+      verifyImages:
+        - imageReferences:
+            - registry.finserv.example/*
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgLecJmErYvpptXRtLILolkNieuwj
+                      oGk9tg9qZHtmc1VlNQIgI43vo9b547x+JBUepd4FAcTkoW1JV4VvcZozJQ==
+                      -----END PUBLIC KEY-----
