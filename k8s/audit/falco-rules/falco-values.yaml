@@ -1,0 +1,58 @@
+# Load the two checked-in rules files without duplicating them in Helm values:
+# helm upgrade --install falco falcosecurity/falco --namespace security-tools \
+#   -f k8s/audit/falco-rules/falco-values.yaml \
+#   --set-file customRules.finserv-rules=k8s/audit/falco-rules/finserv-rules.yaml \
+#   --set-file customRules.k8s-audit-rules=k8s/audit/falco-rules/k8s-audit-rules.yaml
+driver:
+  enabled: true
+  kind: modern_ebpf
+
+falcoctl:
+  artifact:
+    install:
+      refs:
+        - falco-rules:5
+        - k8saudit:0.18.0
+    follow:
+      refs:
+        - falco-rules:5
+        - k8saudit:0.18.0
+
+falco:
+  plugins:
+    - name: k8saudit
+      library_path: libk8saudit.so
+      init_config: ""
+      open_params: "http://:9765/k8s-audit"
+  load_plugins:
+    - k8saudit
+
+services:
+  - name: k8saudit-webhook
+    type: ClusterIP
+    ports:
+      - port: 9765
+        protocol: TCP
+
+falcosidekick:
+  enabled: true
+  serviceAccount:
+    create: true
+    name: falcosidekick
+  podAnnotations:
+    vault.hashicorp.com/agent-inject: "true"
+    vault.hashicorp.com/role: security-tools-alerts
+    vault.hashicorp.com/agent-inject-secret-slack-endpoint: secret/data/security-tools/alerting/falcosidekick
+    vault.hashicorp.com/agent-inject-template-slack-endpoint: |
+      {{- with secret "secret/data/security-tools/alerting/falcosidekick" -}}
+      {{ .Data.data.webhook_path }}
+      {{- end }}
+    vault.hashicorp.com/agent-inject-perms-slack-endpoint: "0400"
+  config:
+    alertmanager:
+      hostport: http://alertmanager.monitoring.svc:9093
+      endpoint: /api/v2/alerts
+    slack:
+      host: https://hooks.slack.com
+      secret_endpoint_file: /vault/secrets/slack-endpoint
+      minimumpriority: warning

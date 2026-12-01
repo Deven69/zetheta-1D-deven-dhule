@@ -63,6 +63,6 @@ and [`docs/architecture/cluster-architecture.md`](docs/architecture/cluster-arch
 | Network isolation | `k8s/network-policies/`, `docs/security/network-flow-diagram.md` |
 | Secrets | `k8s/vault/`, `docs/security/vault-architecture.md` |
 | Supply chain | `k8s/admission-control/`, `Dockerfiles/` |
-| Runtime security | `k8s/pod-security/`, `k8s/audit/falco-rules/runtime-rules.yaml` |
+| Runtime security | `k8s/pod-security/`, `k8s/audit/falco-rules/finserv-rules.yaml`, `k8s/audit/falco-rules/k8s-audit-rules.yaml` |
 | Operations | `docs/operations/`, `k8s/monitoring/` |
 | Compliance | `docs/compliance/` |

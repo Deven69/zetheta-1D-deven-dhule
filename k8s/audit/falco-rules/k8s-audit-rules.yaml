@@ -1,0 +1,7 @@
+- rule: Denied Kubernetes Secret read
+  desc: Detect denied Secret get and list requests from Kubernetes audit events
+  source: k8s_audit
+  condition: ka.verb in (get, list) and ka.target.resource = "secrets" and ka.response.code in ("401", "403")
+  output: Denied Secret access (user=%ka.user.name namespace=%ka.target.namespace secret=%ka.target.name response=%ka.response.code)
+  priority: WARNING
+  tags: [kubernetes, k8s_audit, secrets, access_denied]

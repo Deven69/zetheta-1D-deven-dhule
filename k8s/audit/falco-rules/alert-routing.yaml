@@ -1,0 +1,26 @@
+# Mount the Slack URL and PagerDuty routing key from Vault at runtime.
+global:
+  resolve_timeout: 5m
+route:
+  receiver: finserv-slack
+  group_by:
+    - alertname
+    - namespace
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity="critical"
+      receiver: finserv-pagerduty
+      continue: false
+receivers:
+  - name: finserv-pagerduty
+    pagerduty_configs:
+      - routing_key_file: /vault/secrets/alertmanager-pagerduty-key
+        send_resolved: true
+  - name: finserv-slack
+    slack_configs:
+      - api_url_file: /vault/secrets/alertmanager-slack-url
+        channel: "#finserv-alerts"
+        send_resolved: true

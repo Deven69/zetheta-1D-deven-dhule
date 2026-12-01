@@ -25,6 +25,16 @@ roles. The service-account names must exist in the workload namespace before
 the role is enabled. Keep application access within its domain; do not bind a
 role to `default`.
 
+## Falcosidekick alert delivery
+
+The `security-tools-alerts` role is separate from application-domain roles. It
+binds only the `falcosidekick` service account in `security-tools` to the
+`security-tools-alerts` policy, which can read only the Slack webhook path
+needed by Falcosidekick. The webhook path is rendered into a read-only file by
+the annotations in `falco-values.yaml`; no webhook URL is stored in Helm
+values. Alertmanager's Slack and PagerDuty file paths are also runtime mounts
+and must be provisioned by its deployment chart from Vault.
+
 ## Local dev-mode example only
 
 These commands illustrate the workflow against a disposable local Kubernetes

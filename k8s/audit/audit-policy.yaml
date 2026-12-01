@@ -3,15 +3,39 @@ kind: Policy
 omitStages:
   - RequestReceived
 rules:
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /livez*
+      - /readyz*
+      - /metrics*
+  - level: None
+    users:
+      - system:kube-proxy
+    verbs:
+      - watch
   - level: Metadata
     resources:
       - group: ""
-        resources: ["secrets"]
-  - level: Request
-    verbs: ["create", "update", "patch", "delete"]
+        resources:
+          - secrets
+          - configmaps
+  # TokenReview requests can contain bearer tokens; do not retain request bodies.
   - level: Metadata
     resources:
-      - group: rbac.authorization.k8s.io
-        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
-  - level: None
-    users: ["system:kube-controller-manager", "system:kube-scheduler"]
+      - group: authentication.k8s.io
+        resources:
+          - tokenreviews
+  - level: RequestResponse
+    resources:
+      - group: authorization.k8s.io
+        resources:
+          - subjectaccessreviews
+  - level: Request
+    verbs:
+      - create
+      - update
+      - patch
+      - delete
+      - deletecollection
+  - level: Metadata

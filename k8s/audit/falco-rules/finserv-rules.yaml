@@ -1,0 +1,36 @@
+- list: finserv_payments_allowed_cidrs
+  items:
+    # Replace with the approved CNI, Service, and payment-provider CIDRs.
+    - 10.244.0.0/16
+    - 10.96.0.0/12
+    - 203.0.113.0/24
+- rule: Shell spawned in production workload
+  desc: Detect interactive shells in any production namespace
+  condition: spawned_process and container and proc.name in (sh, bash, ash, dash, zsh, ksh, fish) and k8s.ns.name endswith "-prod"
+  output: Shell spawned in production pod (user=%user.name namespace=%k8s.ns.name pod=%k8s.pod.name command=%proc.cmdline)
+  priority: CRITICAL
+  tags: [kubernetes, production, shell]
+- rule: Unexpected outbound from payments
+  desc: Detect payment workloads connecting outside approved CIDR ranges
+  condition: outbound and container and k8s.ns.name startswith "payments-" and not fd.sip in (finserv_payments_allowed_cidrs)
+  output: Unexpected payment egress (namespace=%k8s.ns.name pod=%k8s.pod.name destination=%fd.sip)
+  priority: WARNING
+  tags: [kubernetes, payments, network]
+- rule: Cardholder file access
+  desc: Detect reads from FinServ cardholder data paths
+  condition: open_read and container and (fd.name startswith /var/lib/finserv/cardholder or fd.name startswith /data/pci)
+  output: Cardholder file read (namespace=%k8s.ns.name pod=%k8s.pod.name file=%fd.name)
+  priority: CRITICAL
+  tags: [pci, filesystem]
+- rule: Container connected to etcd
+  desc: Detect workload connections to etcd outside kube-system
+  condition: outbound and container and fd.l4proto=tcp and fd.dport in (2379, 2380) and k8s.ns.name != "kube-system"
+  output: Container connected to etcd (namespace=%k8s.ns.name pod=%k8s.pod.name destination=%fd.sip port=%fd.dport)
+  priority: CRITICAL
+  tags: [kubernetes, control_plane]
+- rule: Crypto miner or Stratum connection
+  desc: Detect common miner processes and Stratum-over-TCP connections
+  condition: container and ((spawned_process and proc.name in (xmrig, minerd, cpuminer, t-rex, nbminer, lolminer)) or (outbound and fd.l4proto=tcp and fd.dport in (3333, 4444, 5555, 7777, 14444)))
+  output: Possible crypto miner or stratum+tcp traffic (namespace=%k8s.ns.name pod=%k8s.pod.name process=%proc.name destination=%fd.sip port=%fd.dport)
+  priority: CRITICAL
+  tags: [cryptomining, process, network]
