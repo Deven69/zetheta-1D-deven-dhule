@@ -1,0 +1,57 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: payment-gateway
+  namespace: payments-prod
+spec:
+  hosts:
+    - payment-gateway.payments-prod.svc.cluster.local
+  gateways:
+    - mesh
+  http:
+    - route:
+        - destination:
+            host: payment-gateway.payments-prod.svc.cluster.local
+            subset: stable
+          weight: 90
+        - destination:
+            host: payment-gateway.payments-prod.svc.cluster.local
+            subset: canary
+          weight: 10
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: payment-gateway
+  namespace: payments-prod
+spec:
+  host: payment-gateway.payments-prod.svc.cluster.local
+  trafficPolicy:
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 5s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 50
+      minHealthPercent: 50
+  subsets:
+    - name: stable
+      labels:
+        version: stable
+    - name: canary
+      labels:
+        version: canary
+---
+apiVersion: networking.istio.io/v1beta1
+kind: ServiceEntry
+metadata:
+  name: payment-processor
+  namespace: payments-prod
+spec:
+  hosts:
+    - api.payment-processor.finserv.example
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

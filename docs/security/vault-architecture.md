@@ -49,8 +49,10 @@ short-lived lease to a memory-backed file, and refreshes it; the application
 reads and reloads that file. Developers do not create Kubernetes Secrets,
 copy credentials, or request production shell access.
 
-The full example is
+The standalone Deployment example is
 [`payment-gateway-annotations.yaml`](../../k8s/vault/vault-agent-config/payment-gateway-annotations.yaml).
+Use it as a reference or overlay for the sample deployment; do not apply both
+Deployment objects at once.
 Other workloads use the same flow with their own role and
 `database/creds/<domain>-<environment>` path.
 

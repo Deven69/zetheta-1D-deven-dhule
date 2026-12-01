@@ -10,6 +10,7 @@ metadata:
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
+    istio-injection: enabled
 ---
 apiVersion: v1
 kind: Namespace
@@ -23,6 +24,7 @@ metadata:
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
+    istio-injection: enabled
 ---
 apiVersion: v1
 kind: Namespace
@@ -36,6 +38,7 @@ metadata:
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
+    istio-injection: enabled
 ---
 apiVersion: v1
 kind: Namespace
@@ -49,3 +52,4 @@ metadata:
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
+    istio-injection: enabled

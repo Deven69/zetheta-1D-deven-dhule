@@ -1,0 +1,16 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: payment-gateway-callers
+  namespace: payments-prod
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payment-gateway
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/platform-prod/sa/api-gateway
+              - cluster.local/ns/payments-prod/sa/recurring-payments-scheduler

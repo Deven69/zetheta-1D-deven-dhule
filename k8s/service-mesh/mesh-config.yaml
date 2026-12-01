@@ -1,35 +1,32 @@
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
 metadata:
-  name: strict-mtls
-  namespace: payments-prod
+  name: finserv-mesh
+  namespace: istio-system
 spec:
-  mtls:
-    mode: STRICT
+  profile: default
+  components:
+    cni:
+      enabled: true
+  meshConfig:
+    outboundTrafficPolicy:
+      mode: REGISTRY_ONLY
+  values:
+    global:
+      proxy:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
 ---
 apiVersion: security.istio.io/v1beta1
 kind: PeerAuthentication
 metadata:
-  name: strict-mtls
-  namespace: risk-prod
-spec:
-  mtls:
-    mode: STRICT
----
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
-metadata:
-  name: strict-mtls
-  namespace: customer-prod
-spec:
-  mtls:
-    mode: STRICT
----
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
-metadata:
-  name: strict-mtls
-  namespace: platform-prod
+  name: mesh-wide-strict
+  namespace: istio-system
 spec:
   mtls:
     mode: STRICT

@@ -56,13 +56,16 @@ def pss_levels(namespace: str, environment: str) -> dict[str, str]:
 def namespace_labels(
     name: str, domain: str, environment: str, team: str
 ) -> dict[str, str]:
-    return {
+    labels = {
         "finserv.io/domain": domain,
         "finserv.io/env": environment,
         "finserv.io/team": team,
         "kubernetes.io/metadata.name": name,
         **pss_levels(name, environment),
     }
+    if environment in {"dev", "staging", "prod"}:
+        labels["istio-injection"] = "enabled"
+    return labels
 
 
 def namespace_object(
