@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: finserv-platform-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: finserv-observability
+spec:
+  groups:
+    - name: finserv.capacity
+      rules:
+        - alert: FinServHPAAtMaximum
+          expr: kube_horizontalpodautoscaler_status_current_replicas{namespace=~".*-prod"} >= kube_horizontalpodautoscaler_spec_max_replicas{namespace=~".*-prod"}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: HPA has remained at its maximum for five minutes
+            description: Inspect workload demand, namespace quota, and node-pool headroom before changing the replica ceiling.
+        - alert: FinServPaymentPodsPending
+          expr: sum by (namespace) (kube_pod_status_phase{namespace=~"payments-.*",phase="Pending"}) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Payment pods have been pending for five minutes
+            description: Check quota, scheduling constraints, image pulls, and payments-pool capacity.
+        - alert: FinServPaymentQuotaAbove85Percent
+          expr: kube_resourcequota{namespace=~"payments-.*",type="used",resource=~"requests.cpu|requests.memory|pods"} / on (namespace,resource) kube_resourcequota{namespace=~"payments-.*",type="hard",resource=~"requests.cpu|requests.memory|pods"} > 0.85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Payment namespace quota usage exceeds 85 percent
+            description: Review resource growth and approved capacity before workloads are denied.
+    - name: finserv.security
+      rules:
+        - alert: FinServVaultSealed
+          expr: vault_core_unsealed == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: Vault reports a sealed node
+            description: Check Vault health and quorum, then follow the approved unseal and incident procedure.

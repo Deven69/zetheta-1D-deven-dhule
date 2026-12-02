@@ -1,0 +1,20 @@
+dashboard:
+  title: FinServ Security Posture
+  uid: finserv-security-posture
+  refresh: 1m
+  panels:
+    - title: Admission denials
+      datasource: Loki
+      query: '{namespace=~".*-staging|.*-prod"} |~ "(?i)admission.*deny|policy.*failed"'
+    - title: Falco critical events
+      datasource: Loki
+      query: '{source="falco",priority="CRITICAL"}'
+    - title: Denied Kubernetes Secret reads
+      datasource: Loki
+      query: '{source="k8s_audit"} |~ "Denied Secret access"'
+    - title: Network policy enforcement events
+      datasource: Loki
+      query: '{namespace=~".*-prod"} |~ "(?i)network.*denied|connection.*blocked"'
+    - title: Vault sealed state
+      datasource: Prometheus
+      query: vault_core_unsealed

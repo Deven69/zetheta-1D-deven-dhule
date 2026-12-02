@@ -1,0 +1,17 @@
+dashboard:
+  title: FinServ Cluster Health
+  uid: finserv-cluster-health
+  refresh: 30s
+  panels:
+    - title: Ready nodes by zone
+      datasource: Prometheus
+      query: sum by (label_topology_kubernetes_io_zone) (kube_node_labels{label_topology_kubernetes_io_zone!=""})
+    - title: Pending pods
+      datasource: Prometheus
+      query: sum by (namespace) (kube_pod_status_phase{phase="Pending"})
+    - title: Namespace CPU requests versus quota
+      datasource: Prometheus
+      query: sum by (namespace) (kube_pod_container_resource_requests{resource="cpu"}) / on(namespace) sum by (namespace) (kube_resourcequota{type="hard",resource="requests.cpu"})
+    - title: HPA desired and current replicas
+      datasource: Prometheus
+      query: kube_horizontalpodautoscaler_status_current_replicas or kube_horizontalpodautoscaler_status_desired_replicas
