@@ -31,39 +31,24 @@ flowchart TB
   pg --> tp
   pg --> fde
   pg --> ns
-  pg --> cs
   tp --> se
   tp --> rse
   tp --> ala
-  tp --> cs
   se --> ala
   se --> crs
-  se --> cs
   rs --> tp
   rs --> ns
   rs --> ala
-  rs --> cs
   rps --> pg
-  rps --> cs
   fde --> rse
   fde --> aml
-  fde --> cs
   aml --> ala
-  aml --> cs
-  rse --> cs
   crs --> ala
-  crs --> cs
-  ala --> cs
   ums --> ns
-  ums --> cs
   kyc --> aml
-  kyc --> cs
-  ns --> cs
   cst --> ns
   cst --> ums
-  cst --> cs
   pm --> ums
-  pm --> cs
   ag --> pg
   ag --> rs
   ag --> ums
@@ -71,10 +56,9 @@ flowchart TB
   ag --> cst
   ag --> pm
   ag --> rg
-  ag --> cs
-  sr --> cs
   hm --> sr
-  hm --> cs
   rg --> crs
   rg --> ala
-  rg --> cs
+  subgraph legend["Legend"]
+    config_note["All services also call configuration-service"]
+  end

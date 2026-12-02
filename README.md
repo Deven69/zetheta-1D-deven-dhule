@@ -87,6 +87,9 @@ for the final offline run record.
 - **Capacity:** payment HPA maxima total 95 autoscaled Pods plus one fixed
   scheduler replica, below the 140-Pod namespace quota.
 
+The image digests in the Helm values are illustrative until the first signed
+build.
+
 See the
 [ADR decision log](SUBMISSION.md#adr-decision-log) and
 [PCI evidence map](docs/compliance/pci-dss-mapping.md).
