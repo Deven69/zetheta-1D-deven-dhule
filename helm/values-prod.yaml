@@ -1,6 +1,33 @@
-replicaCount: 3
 environment: prod
 namespace: payments-prod
+replicaCount: 3
+image:
+  tag: ""
+  digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+logLevel: warn
 resources:
-  requests: {cpu: 200m, memory: 256Mi}
-  limits: {cpu: 1000m, memory: 1Gi}
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+vault:
+  enabled: true
+  role: payments-prod
+  secretPath: secret/data/prod/payments/payment-gateway
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+scheduling:
+  nodeSelector:
+    finserv.io/pool: payments
+  tolerations:
+    - key: finserv.io/domain
+      operator: Equal
+      value: payments
+      effect: NoSchedule

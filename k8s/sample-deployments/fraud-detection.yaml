@@ -5,8 +5,8 @@ metadata:
   namespace: risk-prod
   labels:
     app.kubernetes.io/name: fraud-detection
-    finserv.digital/domain: risk
-    finserv.digital/environment: prod
+    finserv.io/domain: risk
+    finserv.io/env: prod
 spec:
   replicas: 3
   selector:
@@ -16,9 +16,19 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: fraud-detection
-        finserv.digital/domain: risk
-        finserv.digital/environment: prod
+        finserv.io/domain: risk
+        finserv.io/env: prod
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: risk-prod
+        vault.hashicorp.com/agent-inject-secret-app-secrets: secret/data/prod/risk/fraud-detection-engine
+        vault.hashicorp.com/agent-inject-template-app-secrets: |
+          {{- with secret "secret/data/prod/risk/fraud-detection-engine" -}}
+          {{ .Data.data | toJSON }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-perms-app-secrets: "0400"
     spec:
+      serviceAccountName: fraud-detection-engine
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -28,6 +38,24 @@ spec:
       containers:
         - name: fraud-detection
           image: registry.finserv.example/fraud-detection@sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789
+          ports:
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 15
+            periodSeconds: 20
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -40,3 +68,32 @@ spec:
             limits:
               cpu: 2000m
               memory: 2Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fraud-detection-engine
+  namespace: risk-prod
+  labels:
+    app.kubernetes.io/name: fraud-detection-engine
+    finserv.io/domain: risk
+    finserv.io/env: prod
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-detection
+  namespace: risk-prod
+  labels:
+    app.kubernetes.io/name: fraud-detection
+    finserv.io/domain: risk
+    finserv.io/env: prod
+spec:
+  selector:
+    app.kubernetes.io/name: fraud-detection
+  ports:
+    - name: https
+      port: 8443
+      targetPort: https
+      protocol: TCP

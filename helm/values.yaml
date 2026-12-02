@@ -1,10 +1,20 @@
+environment: dev
+namespace: payments-dev
+replicaCount: 1
+
+service:
+  name: payment-gateway
+  domain: payments
+  port: 8443
+
 image:
   repository: registry.finserv.example/payment-gateway
   digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-nameOverride: payment-gateway
-replicaCount: 2
-service:
-  port: 8443
+  tag: ""
+  pullPolicy: IfNotPresent
+
+logLevel: debug
+
 resources:
   requests:
     cpu: 100m
@@ -12,10 +22,90 @@ resources:
   limits:
     cpu: 500m
     memory: 512Mi
+
 securityContext:
   runAsNonRoot: true
-  runAsUser: 1000
+  runAsUser: 10001
+  runAsGroup: 10001
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
   capabilities:
     drop: ["ALL"]
+
+scheduling:
+  nodeSelector: {}
+  tolerations: []
+
+probes:
+  path: /healthz
+  readiness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  liveness:
+    initialDelaySeconds: 15
+    periodSeconds: 20
+
+vault:
+  enabled: true
+  role: payments-dev
+  secretPath: secret/data/dev/payments/payment-gateway
+
+networkPolicy:
+  enabled: true
+  ingressRules:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-controller
+      ports:
+        - protocol: TCP
+          port: 8443
+  egressRules:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: vault
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vault
+      ports:
+        - protocol: TCP
+          port: 8200
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 8
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 300
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

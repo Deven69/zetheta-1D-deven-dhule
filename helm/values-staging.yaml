@@ -1,6 +1,10 @@
-replicaCount: 2
 environment: staging
 namespace: payments-staging
+replicaCount: 2
+image:
+  tag: ""
+  digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+logLevel: info
 resources:
   requests:
     cpu: 150m
@@ -8,3 +12,22 @@ resources:
   limits:
     cpu: 750m
     memory: 768Mi
+vault:
+  enabled: true
+  role: payments-staging
+  secretPath: secret/data/staging/payments/payment-gateway
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+scheduling:
+  nodeSelector:
+    finserv.io/pool: payments
+  tolerations:
+    - key: finserv.io/domain
+      operator: Equal
+      value: payments
+      effect: NoSchedule

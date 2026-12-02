@@ -1,6 +1,26 @@
-replicaCount: 1
 environment: dev
 namespace: payments-dev
+replicaCount: 1
+image:
+  tag: latest
+  digest: ""
+  pullPolicy: Always
+logLevel: debug
 resources:
-  requests: {cpu: 50m, memory: 64Mi}
-  limits: {cpu: 250m, memory: 256Mi}
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+vault:
+  enabled: true
+  role: payments-dev
+  secretPath: secret/data/dev/payments/payment-gateway
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1

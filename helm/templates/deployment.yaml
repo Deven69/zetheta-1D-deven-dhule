@@ -1,35 +1,108 @@
+{{- if and (ne .Values.environment "dev") (not .Values.image.digest) }}
+{{- fail "staging and prod require image.digest; mutable tags are allowed only in dev" }}
+{{- end }}
+{{- if and .Values.image.digest (not (regexMatch "^sha256:[a-f0-9]{64}$" .Values.image.digest)) }}
+{{- fail "image.digest must be a SHA-256 digest" }}
+{{- end }}
+{{- if and (not .Values.image.digest) (not .Values.image.tag) }}
+{{- fail "an image digest or tag is required" }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "finserv-service.fullname" . }}
   namespace: {{ .Values.namespace }}
   labels:
-    finserv.digital/environment: {{ .Values.environment }}
-    finserv.digital/domain: payments
+{{ include "finserv-service.labels" . | indent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: 5
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "finserv-service.name" . }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: {{ include "finserv-service.name" . }}
-        finserv.digital/environment: {{ .Values.environment }}
-        finserv.digital/domain: payments
+{{ include "finserv-service.labels" . | indent 8 }}
+{{- if .Values.vault.enabled }}
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: {{ .Values.vault.role | quote }}
+        vault.hashicorp.com/agent-inject-secret-app-secrets: {{ .Values.vault.secretPath | quote }}
+        vault.hashicorp.com/agent-inject-template-app-secrets: {{ printf "{{- with secret %q -}}{{ .Data.data | toJSON }}{{- end }}" .Values.vault.secretPath | quote }}
+        vault.hashicorp.com/agent-inject-perms-app-secrets: "0400"
+{{- end }}
     spec:
+      serviceAccountName: {{ include "finserv-service.fullname" . }}
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
+        runAsUser: {{ .Values.securityContext.runAsUser }}
+        runAsGroup: {{ .Values.securityContext.runAsGroup }}
         seccompProfile:
           type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ include "finserv-service.name" . }}
+{{- with .Values.scheduling.nodeSelector }}
+      nodeSelector:
+{{ toYaml . | indent 8 }}
+{{- end }}
+{{- with .Values.scheduling.tolerations }}
+      tolerations:
+{{ toYaml . | indent 8 }}
+{{- end }}
       containers:
-        - name: app
-          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
-          securityContext:
-{{ toYaml .Values.securityContext | indent 12 }}
+        - name: {{ include "finserv-service.name" . }}
+          image: {{- if .Values.image.digest }}
+            {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+          {{- else }}
+            {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          {{- end }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: https
               containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          env:
+            - name: LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           resources:
 {{ toYaml .Values.resources | indent 12 }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi

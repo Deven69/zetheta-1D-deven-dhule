@@ -1,6 +1,13 @@
 {{- define "finserv-service.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+{{- default .Chart.Name .Values.service.name | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- define "finserv-service.fullname" -}}
-{{- printf "%s-%s" .Release.Name (include "finserv-service.name" .) | trunc 63 | trimSuffix "-" }}
+{{- default .Release.Name .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- define "finserv-service.labels" -}}
+app.kubernetes.io/name: {{ include "finserv-service.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+finserv.io/domain: {{ .Values.service.domain | quote }}
+finserv.io/env: {{ .Values.environment | quote }}
 {{- end }}
