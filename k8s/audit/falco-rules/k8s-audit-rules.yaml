@@ -1,3 +1,4 @@
+# Requires the Falco k8saudit plugin and the API server audit webhook. Not validated with stock Falco.
 - rule: Denied Kubernetes Secret read
   desc: Detect denied Secret get and list requests from Kubernetes audit events
   source: k8s_audit

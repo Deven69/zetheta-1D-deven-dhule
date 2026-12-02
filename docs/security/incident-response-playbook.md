@@ -36,10 +36,17 @@ executive decision is likely.
 
 ## B3.3 breach scenarios
 
+Secret-read detection by the Falco rule requires the k8saudit plugin and the
+API server audit webhook; it is not validated with stock Falco. Independently,
+the API server audit policy records Secret requests at Metadata level.
+Authorized reviewers can query the Loki audit stream for
+`responseStatus.code` values `401` or `403` to find denied read attempts.
+This audit evidence is available without the Falco plugin.
+
 | Scenario | Preventive/detective control | Alert and evidence | Recipient | Manual response |
 |---|---|---|---|---|
 | Network scan from a payment Pod | Namespace default-deny policies; Falco unexpected-payment-egress rule; strict mesh authorization | Falco warning, CNI/network flow record, source Pod and destination | Platform Security on-call and payment service owner | Preserve the Pod identity and flow, remove its workload app label as described below, verify residual DNS/system flows, and inspect node/CNI evidence. |
-| Production Secret read or attempted read | Developer/auditor RBAC excludes Secrets; API audit records Secret metadata; Falco Kubernetes-audit rule detects denied `get`/`list` responses | Audit event with actor, verb, namespace, object metadata and response code; denied-request Falco alert | Security on-call, identity owner, and CISO for confirmed access | Distinguish denied from successful access. Suspend the actor/credential, check Vault audit and workload identity, revoke leases, and rotate exposed credentials if access succeeded. |
+| Production Secret read or attempted read | Developer/auditor RBAC excludes Secrets; API audit records Secret metadata; the Falco k8saudit rule detects denied `get`/`list` responses when its plugin and webhook are configured | Audit event with actor, verb, namespace, object metadata and response code; Loki query for `responseStatus.code` 401/403; Falco alert only when the k8saudit plugin is configured | Security on-call, identity owner, and CISO for confirmed access | Distinguish denied from successful access. Suspend the actor/credential, check Vault audit and workload identity, revoke leases, and rotate exposed credentials if access succeeded. |
 | Suspected data exfiltration | Default-deny egress, explicit provider CIDRs, mesh `REGISTRY_ONLY`, and Falco/network telemetry | Falco critical/warning event, flow records, API audit, image and workload metadata | SEV-1 incident commander, CISO, privacy lead, Platform Operations, service owner | Stop new traffic, remove workload-specific network allows by removing the app label, preserve evidence, quarantine the digest, revoke Vault leases, and coordinate customer/regulatory assessment. |
 
 ## Contain

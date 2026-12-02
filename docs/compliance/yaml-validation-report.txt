@@ -17,13 +17,19 @@ Production: 6 resources valid, 0 invalid, 0 errors, 0 skipped.
 Additional checks
 Markdown link checker: passed; no missing local links.
 Required template-token scan: no matches.
-Gitleaks: no leaks found; approximately 526,725 bytes scanned.
-Falco: CLI is not installed; Falco rules were not validated with Falco.
+Gitleaks: no leaks found; 23 commits and approximately 557,915 bytes scanned.
+Falco 0.45.2 validation:
+  /etc/falco/falco_rules.yaml: Ok
+  /rules/finserv-rules.yaml: Ok
+  Result: exit code 0; both files validated.
+k8s-audit-rules.yaml: syntax-checked with yamllint only; k8saudit plugin not configured in this environment.
 
 Scope and limitations
 The 13 kubeconform skips are custom resources whose schemas are not present
 in the local schema set. Falco rules and dashboard specifications are
 intentionally excluded from Kubernetes resource schema validation. These are
 offline checks only; they do not prove controller compatibility or live
-cluster behavior. Validate custom resources against the selected controller
-versions and run integration tests before deployment.
+cluster behavior. Falco validation covers rule syntax against stock Falco;
+the k8saudit rule requires its plugin and API server webhook and was not
+validated. Validate custom resources against the selected controller versions
+and run integration tests before deployment.
