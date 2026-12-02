@@ -18,10 +18,9 @@ Additional checks
 Markdown link checker: passed; no missing local links.
 Required template-token scan: no matches.
 Gitleaks: no leaks found; 23 commits and approximately 557,915 bytes scanned.
-Falco 0.45.2 validation:
-  /etc/falco/falco_rules.yaml: Ok
-  /rules/finserv-rules.yaml: Ok
-  Result: exit code 0; both files validated.
+FinServ Falco rules: Validated with Falco 0.45.2 on 2026-12-02 using
+  `falco -V` with the default rules file; result Ok. Output:
+  `docs/compliance/falco-validation-output.txt`.
 k8s-audit-rules.yaml: syntax-checked with yamllint only; k8saudit plugin not configured in this environment.
 
 Scope and limitations

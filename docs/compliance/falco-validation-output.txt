@@ -1,0 +1,4 @@
+2026-12-02T07:24:08+0000: Falco version: 0.45.2 (x86_64)
+/etc/falco/falco_rules.yaml: Ok
+/rules/finserv-rules.yaml: Ok
+Falco exit code: 0
