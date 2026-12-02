@@ -31,6 +31,22 @@ The payments pool is separated to reserve capacity and reduce incidental
 co-location. NetworkPolicy still defines allowed communication: node placement
 does not replace workload-level authorization or segmentation.
 
+## CNI and NetworkPolicy enforcement
+
+Calico Open Source is the selected design baseline for enforcing the
+Kubernetes NetworkPolicy resources in this repository. Policies use the
+standard Kubernetes API; no Calico-only policy CRD is required by the
+application rules. The
+[Calico NetworkPolicy documentation](https://docs.tigera.io/calico/latest/network-policy/get-started/calico-policy/calico-network-policy)
+describes Kubernetes NetworkPolicy support.
+
+The mesh design also enables Istio CNI as a chained traffic-redirection
+plugin. The Calico/Istio CNI versions, plugin order, kernel/runtime, and
+provider-managed networking must be tested together before installation.
+Calico is not installed or validated against a live cluster in this
+documentation project. A provider CNI may replace this baseline only after
+the NetworkPolicy conformance and isolation tests pass.
+
 ## Four security layers
 
 | Layer | Control in this design | Primary evidence |

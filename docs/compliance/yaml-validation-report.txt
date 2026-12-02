@@ -1,0 +1,29 @@
+Offline validation record
+Run date: 2026-12-02 (local time, UTC+05:30)
+Repository: zetheta-1D-devendhule
+
+Manifest validator
+Command: scripts/validate-manifests.sh (executed with native Git Bash)
+yamllint: passed with the relaxed configuration; no diagnostics.
+kubeconform: 283 resources found in 104 files; 270 valid, 0 invalid,
+  0 errors, 13 skipped.
+Helm lint: 1 chart linted, 0 failed. Helm recommends adding a chart icon.
+
+Helm-rendered manifests
+Development: 4 resources valid, 0 invalid, 0 errors, 0 skipped.
+Staging: 6 resources valid, 0 invalid, 0 errors, 0 skipped.
+Production: 6 resources valid, 0 invalid, 0 errors, 0 skipped.
+
+Additional checks
+Markdown link checker: passed; no missing local links.
+Required template-token scan: no matches.
+Gitleaks: no leaks found; approximately 526,725 bytes scanned.
+Falco: CLI is not installed; Falco rules were not validated with Falco.
+
+Scope and limitations
+The 13 kubeconform skips are custom resources whose schemas are not present
+in the local schema set. Falco rules and dashboard specifications are
+intentionally excluded from Kubernetes resource schema validation. These are
+offline checks only; they do not prove controller compatibility or live
+cluster behavior. Validate custom resources against the selected controller
+versions and run integration tests before deployment.

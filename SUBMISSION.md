@@ -18,10 +18,11 @@ and documented recovery.
 6. **Decision:** Select Kyverno as the admission controller. **Alternatives considered:** Gatekeeper/OPA and unguarded admission. **Rationale:** Kubernetes-native policies can enforce signed, digest-pinned images with readable rules. **Trade-offs accepted:** Policy lifecycle and webhook availability must be operated.
 7. **Decision:** Use Istio strict mTLS for service traffic. **Alternatives considered:** application-managed TLS or no mesh. **Rationale:** Uniform identity and encryption support progressive delivery. **Trade-offs accepted:** Sidecars and certificate operations consume resources.
 8. **Decision:** Use HPA with conservative requests. **Alternatives considered:** fixed overprovisioning or external autoscaling only. **Rationale:** It controls cost while absorbing normal payment peaks. **Trade-offs accepted:** Metrics quality and load tests are prerequisites.
-9. **Decision:** Audit Secret metadata and mutation requests. **Alternatives considered:** no audit or full Secret bodies. **Rationale:** Metadata supports investigations without routinely storing values. **Trade-offs accepted:** Request-level evidence increases log volume.
+9. **Decision:** Audit Secret and ConfigMap metadata without recording Secret bodies. **Alternatives considered:** no audit or full Secret request/response bodies. **Rationale:** Actor, verb, namespace, object metadata, and result support access review without routinely retaining credential values. **Trade-offs accepted:** Investigators may need Vault/identity evidence for context, and TokenReview bodies remain excluded to protect bearer JWTs.
 10. **Decision:** Encrypt and quarterly-test external etcd backups. **Alternatives considered:** cluster-local snapshots only. **Rationale:** Recovery must survive control-plane loss and be demonstrable. **Trade-offs accepted:** KMS, immutable storage, and restore exercises add cost.
 11. **Decision:** Pin one signed image digest through all environments. **Alternatives considered:** mutable tags per environment. **Rationale:** Promotion proves the tested artifact is the deployed artifact. **Trade-offs accepted:** Releases require explicit digest updates.
 12. **Decision:** Keep validation offline and reproducible. **Alternatives considered:** live-cluster-only checks. **Rationale:** Reviewers can reproduce YAML and schema checks without credentials. **Trade-offs accepted:** Provider and runtime integration still need later testing.
+13. **Decision:** Select Calico Open Source as the NetworkPolicy CNI baseline. **Alternatives considered:** Cilium or an unspecified provider CNI. **Rationale:** The manifests use standard Kubernetes NetworkPolicy APIs, and Calico provides a documented enforcement implementation without requiring application rules to depend on vendor-specific CRDs. **Trade-offs accepted:** Calico/Istio CNI chaining and provider compatibility must be version-tested before deployment; this repository does not include a live CNI installation.
 
 ## Stakeholder responses
 
@@ -35,9 +36,10 @@ defines the evidence index and retention approach.
 
 ### Developers Ananya and Vikram
 
-The onboarding guide gives a five-step secrets workflow: join the SSO group,
-select context, build/scan/sign, deploy the pinned digest with Helm, then read
-logs and troubleshoot without production exec. See
+The onboarding guide gives a five-step deployment workflow and one supported
+secret-delivery action: deploy with the pre-provisioned Vault role/path.
+Developers use the shared Helm chart, can read Pod logs without production
+`exec`, and do not receive Kubernetes Secret values. See
 [`docs/operations/developer-onboarding-guide.md`](docs/operations/developer-onboarding-guide.md)
 and [`docs/operations/troubleshooting-guide.md`](docs/operations/troubleshooting-guide.md).
 Helm values are environment-specific in [`helm/`](helm/), and logs are allowed
@@ -46,12 +48,27 @@ without Secret access in the generated
 
 ### VP Sanjay
 
-**Plain-language status:** the platform design is complete enough for offline
-review and validation; diagram PNGs and real operational screenshots remain
-inputs before final submission. Cost is controlled with quotas, limits, HPA,
-and smaller non-prod pools. The operating model and 5x growth actions are in
+**Plain-language status:** the four-day platform design is specified and its
+manifests and Helm renders pass offline checks. The architecture and network
+diagram PNG exports are included, but no live cluster, production integrations,
+or real operational screenshots are part of this repository. The remaining
+submission steps are to attach the official topics list, transfer the
+repository to the ZethetaIntern account, and add genuine screenshots if the
+submission requires them. Cost is controlled with quotas, limits, HPA, and
+smaller non-prod pools. The operating model and 5x growth actions are in
 [`docs/operations/platform-operations-runbook.md`](docs/operations/platform-operations-runbook.md)
 and [`docs/architecture/cluster-architecture.md`](docs/architecture/cluster-architecture.md).
+
+## Innovation
+
+Network allow rules and their rationale are generated from the service
+dependency catalogue in
+[`docs/architecture/services.yaml`](docs/architecture/services.yaml) by
+[`scripts/generate-netpol.py`](scripts/generate-netpol.py). This keeps the
+documented service graph, policy objects, and rationale table derived from one
+reviewable source rather than hand-maintained copies. Namespace/quota and RBAC
+matrix generators provide similar repeatable outputs; derived matrices are
+clearly distinguished from live-cluster evidence.
 
 ## Evidence index
 
@@ -60,9 +77,9 @@ and [`docs/architecture/cluster-architecture.md`](docs/architecture/cluster-arch
 | Architecture | `docs/architecture/cluster-architecture.md` |
 | Tenancy | `k8s/namespaces/`, `k8s/resource-quotas/`, `k8s/limit-ranges/` |
 | RBAC | `k8s/rbac/`, `docs/security/rbac-matrix.md` |
-| Network isolation | `k8s/network-policies/`, `docs/security/network-flow-diagram.md` |
+| Network isolation | `k8s/network-policies/`, `docs/security/network-flow-diagram.png`, `docs/security/network-policy-rationale.md` |
 | Secrets | `k8s/vault/`, `docs/security/vault-architecture.md` |
 | Supply chain | `k8s/admission-control/`, `Dockerfiles/` |
 | Runtime security | `k8s/pod-security/`, `k8s/audit/falco-rules/finserv-rules.yaml`, `k8s/audit/falco-rules/k8s-audit-rules.yaml` |
-| Operations | `docs/operations/`, `k8s/monitoring/` |
-| Compliance | `docs/compliance/` |
+| Operations and scale | `docs/operations/`, `k8s/monitoring/hpa/`, `k8s/monitoring/alert-rules.yaml`, `k8s/monitoring/dashboard-specs/` |
+| Compliance and case studies | `docs/compliance/`, `docs/security/comparative-analysis.md`, `docs/security/simulation-scenario.md` |
